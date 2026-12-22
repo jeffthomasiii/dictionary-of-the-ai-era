@@ -10,7 +10,13 @@ EpochLex uses the existing mobile/PWA interface and canonical source-controlled 
 - Install with `adb install -r android/app/build/outputs/apk/debug/app-debug.apk` or use the Android package installer.
 - The Android APK workflow builds and uploads an installable test artifact for review. Download and extract its ZIP from the workflow run.
 
-The initial package ID is `org.justathoughtblog.epochlex`, version 0.1.0. The bundled corpus is the build-time snapshot, not an automatically updated live feed. Rebuild from a newer commit to update the corpus. A stable release signing key, release versioning, update mechanism and Google Play distribution are separate decisions; CI debug signatures may differ between runs, so a later debug APK can require uninstalling the previous one.
+The initial package ID is `org.justathoughtblog.epochlex`, current test version 0.1.1. The bundled corpus is the build-time snapshot, not an automatically updated live feed. Rebuild from a newer commit to update the corpus. A stable release signing key, release versioning, update mechanism and Google Play distribution are separate decisions; CI debug signatures may differ between runs, so a later debug APK can require uninstalling the previous one.
+
+## 0.1.1 device-feedback refinement
+
+- Native window insets are consumed after the root applies them, so the WebView does not reserve the same Android system-bar spacing again.
+- Android-only layout overrides keep the header and bottom navigation compact and tighten Browse and Categories introductory spacing. The existing website/PWA styling is unchanged.
+- Recheck system navigation, display cutouts, search keyboard behavior, scrolling, More sheet, and both themes on a physical device.
 
 ## Human acceptance checklist
 

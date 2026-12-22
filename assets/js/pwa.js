@@ -22,6 +22,19 @@
     document.head.append(styles);
   }
 
+  // The installed Android wrapper supplies the platform insets itself.
+  // Keep its layout adjustments out of normal browser and PWA rendering.
+  if (window.EpochLexAndroid) {
+    document.documentElement.dataset.epochlexAndroid = 'true';
+    if (!document.querySelector('link[data-epochlex-android-styles]')) {
+      const styles = document.createElement('link');
+      styles.rel = 'stylesheet';
+      styles.href = new URL('assets/css/android-app.css?v=0.1.1', siteRoot).href;
+      styles.dataset.epochlexAndroidStyles = 'true';
+      document.head.append(styles);
+    }
+  }
+
   if (!document.querySelector('link[rel="apple-touch-icon"]')) {
     const touchIcon = document.createElement('link');
     touchIcon.rel = 'apple-touch-icon';

@@ -48,7 +48,9 @@ public final class MainActivity extends Activity {
                 Insets bars = insets.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
                 Insets ime = insets.getInsets(WindowInsets.Type.ime());
                 v.setPadding(bars.left, bars.top, bars.right, Math.max(bars.bottom, ime.bottom));
-                return insets;
+                // The native container owns system bars, cutout and keyboard spacing.
+                // Do not forward those same insets to the embedded WebView.
+                return WindowInsets.CONSUMED;
             });
             root.requestApplyInsets();
         }

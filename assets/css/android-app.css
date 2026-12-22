@@ -1,0 +1,78 @@
+/* Android-specific refinement. The native root handles window insets;
+   browser and installed-PWA layouts keep their original safe-area rules. */
+html[data-epochlex-android="true"][data-pwa-standalone="true"] {
+  --pwa-app-nav-height: 64px;
+}
+
+html[data-epochlex-android="true"][data-pwa-standalone="true"] body {
+  padding-bottom: var(--pwa-app-nav-height);
+}
+
+html[data-epochlex-android="true"][data-pwa-standalone="true"] .site-header {
+  padding-top: 0;
+}
+
+html[data-epochlex-android="true"][data-pwa-standalone="true"] .header-inner {
+  min-height: 56px;
+  padding-block: 0;
+}
+
+html[data-epochlex-android="true"][data-pwa-standalone="true"] .pwa-app-nav {
+  min-height: var(--pwa-app-nav-height);
+  padding: 5px 8px 6px;
+}
+
+html[data-epochlex-android="true"][data-pwa-standalone="true"] .pwa-more-sheet {
+  left: 10px;
+  right: 10px;
+  bottom: calc(var(--pwa-app-nav-height) + 8px);
+}
+
+@media (max-width: 680px) {
+  /* Preserve search and filter targets; save space in the introductory copy. */
+  html[data-epochlex-android="true"][data-pwa-standalone="true"] body.pwa-view-browse .hero {
+    min-height: 0;
+    padding: 14px 0 12px;
+  }
+
+  html[data-epochlex-android="true"][data-pwa-standalone="true"] body.pwa-view-browse .hero-inner {
+    min-height: 0;
+    padding-block: 0;
+  }
+
+  html[data-epochlex-android="true"][data-pwa-standalone="true"] body.pwa-view-browse .hero-copy h1 {
+    font-size: clamp(2.6rem, 11vw, 3.4rem);
+    line-height: 1.02;
+  }
+
+  html[data-epochlex-android="true"][data-pwa-standalone="true"] body.pwa-view-browse .hero-copy .lede {
+    margin: 7px auto 10px;
+    font-size: .86rem;
+    line-height: 1.4;
+  }
+
+  html[data-epochlex-android="true"][data-pwa-standalone="true"] body.pwa-view-browse .dictionary {
+    padding-top: 4px;
+  }
+
+  html[data-epochlex-android="true"][data-pwa-standalone="true"] body.pwa-view-browse .letter-group {
+    margin-top: 6px;
+    padding-top: 10px;
+    scroll-margin-top: 66px;
+  }
+
+  html[data-epochlex-android="true"][data-pwa-standalone="true"] body.pwa-view-categories .pwa-app-page-heading {
+    padding: 14px 0 12px;
+  }
+
+  html[data-epochlex-android="true"][data-pwa-standalone="true"] body.pwa-view-categories .pwa-app-page-heading h1 {
+    font-size: clamp(1.9rem, 8vw, 2.6rem);
+    line-height: 1.05;
+  }
+
+  html[data-epochlex-android="true"][data-pwa-standalone="true"] body.pwa-view-categories .pwa-app-page-heading > p:last-child {
+    margin-top: 6px;
+    font-size: .86rem;
+    line-height: 1.4;
+  }
+}

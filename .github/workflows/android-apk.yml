@@ -42,10 +42,11 @@ jobs:
           unzip -Z1 "$APK" | grep -Fx 'assets/data/provenance.json'
           unzip -Z1 "$APK" | grep -Fx 'assets/word-of-the-day/index.html'
           unzip -Z1 "$APK" | grep -Fx 'assets/index.html'
+          unzip -Z1 "$APK" | grep -Fx 'assets/assets/css/android-app.css'
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify "$APK"
-          cp "$APK" EpochLex-0.1.0-debug.apk
+          cp "$APK" EpochLex-0.1.1-debug.apk
       - uses: actions/upload-artifact@v4
         with:
           name: EpochLex-Android-test
-          path: EpochLex-0.1.0-debug.apk
+          path: EpochLex-0.1.1-debug.apk
           if-no-files-found: error
