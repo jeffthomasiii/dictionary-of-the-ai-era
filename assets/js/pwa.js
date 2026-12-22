@@ -45,7 +45,7 @@
 
   const standaloneQuery = window.matchMedia?.('(display-mode: standalone)');
   const mobileShellQuery = window.matchMedia?.('(max-width: 680px)');
-  const isStandalone = () => Boolean(standaloneQuery?.matches || window.navigator.standalone === true);
+  const isStandalone = () => Boolean(window.EpochLexAndroid || standaloneQuery?.matches || window.navigator.standalone === true);
   const shouldUseAppShell = () => Boolean(isStandalone() || mobileShellQuery?.matches);
 
   const icons = {
@@ -249,7 +249,7 @@
   standaloneQuery?.addEventListener?.('change', syncStandaloneState);
   mobileShellQuery?.addEventListener?.('change', syncStandaloneState);
 
-  if ('serviceWorker' in navigator) {
+  if (!window.EpochLexAndroid && 'serviceWorker' in navigator) {
     window.addEventListener('load', () => {
       navigator.serviceWorker.register(new URL('service-worker.js', siteRoot), { scope: siteRoot.pathname })
         .catch(error => console.warn('EpochLex service worker registration failed.', error));

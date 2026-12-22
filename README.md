@@ -209,3 +209,7 @@ This repository uses a dual-license model.
 - **Third-party material:** remains subject to its original copyright, license, trademark, or other applicable terms
 
 See [`LICENSE`](LICENSE) and [`CONTENT-LICENSE.md`](CONTENT-LICENSE.md).
+
+## Android test app
+
+The [Android build](android/README.md) packages the existing mobile dictionary and a build-time corpus snapshot for offline reading, with Android pronunciation and sharing. The [Android APK workflow](https://github.com/jeffthomasiii/dictionary-of-the-ai-era/actions/workflows/android-apk.yml) produces a test APK when run. Device acceptance and stable release signing are not yet completed.

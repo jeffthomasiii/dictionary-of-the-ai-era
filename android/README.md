@@ -1,0 +1,24 @@
+# EpochLex Android — first test build
+
+EpochLex uses the existing mobile/PWA interface and canonical source-controlled datasets rather than creating a new dictionary or a separate backend. The Android app bundles a copy of the repository's published web assets at build time and runs them in a restricted WebView. No network permission is needed for reading the bundled dictionary. Public source links open in the user's browser; online resources including external references and PDFs need connectivity. Word of the Day shares its public canonical URL. Pronunciation uses the Android text-to-speech engine and requires an installed English voice; offline speech depends on the voice.
+
+## Build and install
+
+- JDK 17, Android SDK 35, Android Build Tools 35.0.0, Gradle 8.11.1.
+- From the repository root: `gradle -p android :app:assembleDebug`.
+- The signed **test** APK is produced at `android/app/build/outputs/apk/debug/app-debug.apk`.
+- Install with `adb install -r android/app/build/outputs/apk/debug/app-debug.apk` or use the Android package installer.
+- The Android APK workflow builds and uploads an installable test artifact for review. Download and extract its ZIP from the workflow run.
+
+The initial package ID is `org.justathoughtblog.epochlex`, version 0.1.0. The bundled corpus is the build-time snapshot, not an automatically updated live feed. Rebuild from a newer commit to update the corpus. A stable release signing key, release versioning, update mechanism and Google Play distribution are separate decisions; CI debug signatures may differ between runs, so a later debug APK can require uninstalling the previous one.
+
+## Human acceptance checklist
+
+- Install and launch without a network connection; verify Browse, search, all category filters, A–Z and list/grid.
+- Open several dedicated term pages, provenance, related terms, aliases and source links.
+- Verify Word of the Day, its history and native sharing with the public URL.
+- Verify pronunciation for ordinary terms, acronyms and the EpochLex name with Android TTS installed.
+- Check light/dark theme and persisted preferences, landscape, tablet and keyboard layouts.
+- Verify the More sheet, Android back, app backgrounding and returning to the app.
+- Verify external links open outside the embedded reader; no browser installation prompt or service-worker caching is needed.
+- Verify APK install and launch on at least one supported physical Android device before labeling it production-ready.

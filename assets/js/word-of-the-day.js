@@ -192,10 +192,12 @@
     const shareButton = document.getElementById('wotd-share');
     const shareLabel = shareButton?.querySelector('.wotd-share-label');
     shareButton?.addEventListener('click', async () => {
-      const url = new URL('word-of-the-day/', siteRoot).href;
+      const url = new URL('word-of-the-day/', window.EpochLexAndroid ? 'https://epochlex.justathoughtblog.org/' : siteRoot).href;
       const shareData = { title: `EpochLex Word of the Day: ${term.term}`, text: `EpochLex Word of the Day: ${term.term}`, url };
       try {
-        if (navigator.share) {
+        if (window.EpochLexAndroid) {
+          window.EpochLexAndroid.share(shareData.title, shareData.text, url);
+        } else if (navigator.share) {
           await navigator.share(shareData);
         } else if (navigator.clipboard) {
           await navigator.clipboard.writeText(url);

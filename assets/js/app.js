@@ -82,7 +82,7 @@ const speechOverrides = {
 };
 
 window.EpochLexPronunciation = {
-  supported: "speechSynthesis" in window && "SpeechSynthesisUtterance" in window,
+  supported: Boolean(window.EpochLexAndroid) || ("speechSynthesis" in window && "SpeechSynthesisUtterance" in window),
   speechText(term) {
     return speechOverrides[term.slug] || term.term;
   },
@@ -98,11 +98,26 @@ window.EpochLexPronunciation = {
       button.setAttribute("aria-label", `Hear pronunciation of ${term.term}`);
     };
     button.addEventListener("click", () => {
-      window.speechSynthesis.cancel();
+      if (!window.EpochLexAndroid) window.speechSynthesis.cancel();
       document.querySelectorAll(".pronunciation-button.is-speaking,.browse-pronunciation-button.is-speaking").forEach(active => {
         active.classList.remove("is-speaking");
         active.removeAttribute("aria-pressed");
       });
+      if (window.EpochLexAndroid) {
+        const id = String(Date.now());
+        button.classList.add("is-speaking");
+        button.setAttribute("aria-pressed", "true");
+        button.setAttribute("aria-label", `Playing pronunciation of ${term.term}`);
+        const done = event => {
+          if (event.detail !== id) return;
+          document.removeEventListener("epochlex-native-speech", done);
+          if (button.dataset.nativeSpeech === id) reset();
+        };
+        button.dataset.nativeSpeech = id;
+        document.addEventListener("epochlex-native-speech", done);
+        window.EpochLexAndroid.speak(this.speechText(term), id);
+        return;
+      }
       const utterance = new SpeechSynthesisUtterance(this.speechText(term));
       utterance.lang = document.documentElement.lang || "en-US";
       utterance.rate = 0.85;
