@@ -10,13 +10,21 @@ EpochLex uses the existing mobile/PWA interface and canonical source-controlled 
 - Install with `adb install -r android/app/build/outputs/apk/debug/app-debug.apk` or use the Android package installer.
 - The Android APK workflow builds and uploads an installable test artifact for review. Download and extract its ZIP from the workflow run.
 
-The initial package ID is `org.justathoughtblog.epochlex`, current test version 0.1.1. The bundled corpus is the build-time snapshot, not an automatically updated live feed. Rebuild from a newer commit to update the corpus. A stable release signing key, release versioning, update mechanism and Google Play distribution are separate decisions; CI debug signatures may differ between runs, so a later debug APK can require uninstalling the previous one.
+The initial package ID is `org.justathoughtblog.epochlex`, current test version 0.1.2. The bundled corpus is the build-time snapshot, not an automatically updated live feed. Rebuild from a newer commit to update the corpus. A stable release signing key, release versioning, update mechanism and Google Play distribution are separate decisions; CI debug signatures may differ between runs, so a later debug APK can require uninstalling the previous one.
 
 ## 0.1.1 device-feedback refinement
 
 - Native window insets are consumed after the root applies them, so the WebView does not reserve the same Android system-bar spacing again.
 - Android-only layout overrides keep the header and bottom navigation compact and tighten Browse and Categories introductory spacing. The existing website/PWA styling is unchanged.
 - Recheck system navigation, display cutouts, search keyboard behavior, scrolling, More sheet, and both themes on a physical device.
+
+## 0.1.2 first-launch guide
+
+- First launch (including the first launch after upgrading from a version without onboarding) displays a terms-of-use notice reflecting the existing content and software licenses. Acknowledge to continue or exit the app.
+- The optional five-step guide covers Browse, search, category filters, the full entry and pronunciation, Word of the Day, sharing, navigation and theme. The speaker plays pronunciation, not the full definition.
+- The header question-mark button reopens the guide or terms. About and More retain their previous organization.
+- Acknowledgement and completion/skip are stored separately on-device using versioned localStorage keys. Clearing application data resets them. Acknowledgement does not alter the source licenses.
+- Device checks: first launch, exit without acknowledgement, accept, next/back/skip/done, reopen guide and terms, relaunch, rotate, check both themes and Android back. Verify with a screen reader and larger Android font settings. Terms copy remains subject to maintainer review.
 
 ## Human acceptance checklist
 

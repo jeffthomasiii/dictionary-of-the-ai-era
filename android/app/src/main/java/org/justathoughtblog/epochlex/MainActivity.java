@@ -228,11 +228,13 @@ public final class MainActivity extends Activity {
             });
         }
 
+        @JavascriptInterface public void exitApp() { runOnUiThread(() -> finish()); }
+
         @JavascriptInterface public void theme(boolean dark) { runOnUiThread(() -> applyTheme(dark)); }
     }
 
     @Override public void onBackPressed() {
-        web.evaluateJavascript("(function(){const s=document.querySelector('.pwa-more-sheet');if(s&&!s.hidden){s.querySelector('.pwa-more-close')?.click();return true;}return false;})()", result -> {
+        web.evaluateJavascript("(function(){if(window.EpochLexOnboarding?.handleBack())return true;const s=document.querySelector('.pwa-more-sheet');if(s&&!s.hidden){s.querySelector('.pwa-more-close')?.click();return true;}return false;})()", result -> {
             if ("true".equals(result)) return;
             if (web.canGoBack()) web.goBack(); else super.onBackPressed();
         });

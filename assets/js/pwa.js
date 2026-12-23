@@ -29,9 +29,13 @@
     if (!document.querySelector('link[data-epochlex-android-styles]')) {
       const styles = document.createElement('link');
       styles.rel = 'stylesheet';
-      styles.href = new URL('assets/css/android-app.css?v=0.1.1', siteRoot).href;
+      styles.href = new URL('assets/css/android-app.css?v=0.1.2', siteRoot).href;
       styles.dataset.epochlexAndroidStyles = 'true';
       document.head.append(styles);
+      const guideStyles = document.createElement('link');
+      guideStyles.rel = 'stylesheet';
+      guideStyles.href = new URL('assets/css/android-onboarding.css?v=0.1.2', siteRoot).href;
+      document.head.append(guideStyles);
     }
   }
 
@@ -228,6 +232,12 @@
       </div>`;
 
     document.body.append(backdrop, sheet, nav);
+
+    if (window.EpochLexAndroid) {
+      const guide = document.createElement('script');
+      guide.src = new URL('assets/js/android-onboarding.js?v=0.1.2', siteRoot).href;
+      document.head.append(guide);
+    }
 
     const moreButton = nav.querySelector('.pwa-app-more');
     moreButton?.addEventListener('click', () => {
