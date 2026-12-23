@@ -36,6 +36,7 @@ jobs:
         run: |
           node --check assets/js/pwa.js
           node --check assets/js/android-onboarding.js
+          node android/tests/contextual-tour.test.cjs
       - name: Build installable test APK
         run: gradle -p android :app:assembleDebug --no-daemon
       - name: Verify bundled content and signature
@@ -50,9 +51,9 @@ jobs:
           unzip -Z1 "$APK" | grep -Fx 'assets/assets/css/android-onboarding.css'
           unzip -Z1 "$APK" | grep -Fx 'assets/assets/js/android-onboarding.js'
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify "$APK"
-          cp "$APK" EpochLex-0.1.2-debug.apk
+          cp "$APK" EpochLex-0.1.3-debug.apk
       - uses: actions/upload-artifact@v4
         with:
           name: EpochLex-Android-test
-          path: EpochLex-0.1.2-debug.apk
+          path: EpochLex-0.1.3-debug.apk
           if-no-files-found: error

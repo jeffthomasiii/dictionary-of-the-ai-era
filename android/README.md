@@ -10,7 +10,7 @@ EpochLex uses the existing mobile/PWA interface and canonical source-controlled 
 - Install with `adb install -r android/app/build/outputs/apk/debug/app-debug.apk` or use the Android package installer.
 - The Android APK workflow builds and uploads an installable test artifact for review. Download and extract its ZIP from the workflow run.
 
-The initial package ID is `org.justathoughtblog.epochlex`, current test version 0.1.2. The bundled corpus is the build-time snapshot, not an automatically updated live feed. Rebuild from a newer commit to update the corpus. A stable release signing key, release versioning, update mechanism and Google Play distribution are separate decisions; CI debug signatures may differ between runs, so a later debug APK can require uninstalling the previous one.
+The initial package ID is `org.justathoughtblog.epochlex`, current test version 0.1.3. The bundled corpus is the build-time snapshot, not an automatically updated live feed. Rebuild from a newer commit to update the corpus. A stable release signing key, release versioning, update mechanism and Google Play distribution are separate decisions; CI debug signatures may differ between runs, so a later debug APK can require uninstalling the previous one.
 
 ## 0.1.1 device-feedback refinement
 
@@ -25,6 +25,13 @@ The initial package ID is `org.justathoughtblog.epochlex`, current test version 
 - The header question-mark button reopens the guide or terms. About and More retain their previous organization.
 - Acknowledgement and completion/skip are stored separately on-device using versioned localStorage keys. Clearing application data resets them. Acknowledgement does not alter the source licenses.
 - Device checks: first launch, exit without acknowledgement, accept, next/back/skip/done, reopen guide and terms, relaunch, rotate, check both themes and Android back. Verify with a screen reader and larger Android font settings. Terms copy remains subject to maintainer review.
+
+## 0.1.3 contextual walkthrough
+
+- Replaces the static tutorial cards with a real-screen spotlight and anchored callout. The tour advances across Browse, a live dictionary entry, Categories, Word, About and the existing More sheet, pointing to real controls.
+- The highlighted navigation targets and the callout's primary action advance the same tour. Pronunciation, sharing and theme can be tried explicitly; other controls are explained without changing the underlying dictionary state. The final step returns to Browse.
+- Progress survives page transitions and app interruption via a versioned localStorage record. Existing terms acknowledgement is preserved; the new tour is offered once, including to users of 0.1.2. Skip and completion clear progress.
+- On device: check spotlight alignment, arrows, scrolling to entries, forward/back across pages, skip/replay, rotation, themes, optional native sharing/pronunciation and returning to Browse. Verify no underlying About/More reorganization.
 
 ## Human acceptance checklist
 
