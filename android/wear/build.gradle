@@ -1,0 +1,60 @@
+plugins {
+    id 'com.android.application' version '8.9.2'
+    id 'org.jetbrains.kotlin.android' version '2.1.20'
+    id 'org.jetbrains.kotlin.plugin.compose' version '2.1.20'
+}
+android {
+    namespace 'org.justathoughtblog.epochlex.wear'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'org.justathoughtblog.epochlex'
+        minSdk 30
+        targetSdk 35
+        versionCode providers.gradleProperty('wearCode').orElse('1').get().toInteger()
+        versionName '0.1.0'
+    }
+    buildTypes {
+        debug { applicationIdSuffix '.preview' }
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    kotlinOptions { jvmTarget = '17' }
+    buildFeatures { compose true }
+    sourceSets.main.assets.srcDir(layout.buildDirectory.dir('generated/watchAssets'))
+    sourceSets.main.res.srcDir(layout.buildDirectory.dir('generated/watchRes'))
+}
+
+def repo = file('../..')
+def generate = tasks.register('watchData', Exec) {
+    inputs.files('prepare.cjs', '../../data/terms.json', '../../assets/js/app.js',
+        '../../assets/js/word-of-the-day.js')
+    outputs.file('build/generated/watchAssets/dictionary.json')
+    commandLine 'node', 'prepare.cjs'
+}
+def icon = tasks.register('watchIcon', Sync) {
+    from(repo) { include 'favicon.png'; rename { 'epochlex.png' } }
+    into 'build/generated/watchRes/drawable-nodpi'
+}
+tasks.named('preBuild') { dependsOn generate, icon }
+
+dependencies {
+    implementation platform('androidx.compose:compose-bom:2025.04.01')
+    implementation 'androidx.activity:activity-compose:1.10.1'
+    implementation 'androidx.compose.foundation:foundation'
+    implementation 'androidx.compose.material:material-icons-extended'
+    implementation 'androidx.wear.compose:compose-material:1.4.1'
+    implementation 'androidx.wear.compose:compose-navigation:1.4.1'
+    implementation 'androidx.wear.tiles:tiles:1.4.1'
+    implementation 'androidx.wear.protolayout:protolayout:1.2.1'
+    implementation 'com.google.guava:guava:33.3.1-android'
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.json:json:20240303'
+}
+
+def fixtures = tasks.register('dailyFixtures', Exec) {
+    dependsOn generate
+    commandLine 'node', 'prepare.cjs', '--test'
+}
+tasks.withType(Test).configureEach { dependsOn fixtures }
