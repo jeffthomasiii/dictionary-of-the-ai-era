@@ -4,8 +4,8 @@
   if (!header || !document.currentScript?.src) return;
   const root = new URL('../../', document.currentScript.src);
   const termsKey = 'epochlex-android-terms-v1';
-  const tourKey = 'epochlex-android-tour-v2';
-  const progressKey = 'epochlex-android-tour-progress-v2';
+  const tourKey = 'epochlex-android-tour-v3';
+  const progressKey = 'epochlex-android-tour-progress-v3';
   const read = key => { try { return localStorage.getItem(key); } catch (_) { return null; } };
   const save = (key, value) => { try { localStorage.setItem(key, value); } catch (_) {} };
   const remove = key => { try { localStorage.removeItem(key); } catch (_) {} };
@@ -15,26 +15,14 @@
   // Every stop refers to a real app control. Cross-page stops use the actual
   // bundled routes and the entry URL resolved from the live dictionary.
   const steps = [
-    { page: 'browse', selector: '.search-wrap', title: 'Search EpochLex', text: 'Type a term, acronym or phrase here to narrow the dictionary as you type.' },
-    { page: 'browse', selector: '.toolbar', title: 'Filter by category', text: 'Choose a category icon to show its entries. The four-dot icon restores all terms.' },
-    { page: 'browse', selector: '#alpha-nav button', highlight: '#alpha-nav', title: 'Browse A–Z', text: 'Tap a letter or number in this row to jump to that section. Scroll the row for more letters.' },
-    { page: 'browse', selector: '#dictionary .term-name a', title: 'Open a complete entry', text: 'Tap a term name to read its complete entry. Let’s open this one.', action: 'entry', next: 'Open entry' },
-    { page: 'term', selector: '.pronunciation-button', title: 'Hear the pronunciation', text: 'Tap the speaker to hear how the term is pronounced. An installed Android voice is required.', try: 'Listen' },
-    { page: 'term', selector: '.definition-section .entry-label', highlight: '.definition-section', title: 'Read the definition', text: 'The complete entry includes the definition, an example, and extra information when available.' },
-    { page: 'term', selector: '.related-discovery-section .entry-label', title: 'Discover related terms', text: 'Follow related entries to explore connected concepts. The entry also includes available sources, history and research status.' },
-    { page: 'term', selector: '.pwa-app-tab[href$="categories.html"]', title: 'Explore Categories', text: 'The Categories tab lets you begin with a subject instead of a search.', action: 'navigate', next: 'Open Categories' },
-    { page: 'categories', selector: '.pwa-category-card', title: 'Choose a subject area', text: 'Select a category card to return to Browse with that category selected. A term can belong to several categories.' },
-    { page: 'categories', selector: '.pwa-app-tab[href$="word-of-the-day/"]', title: 'Word of the Day', text: 'Tap Word for a different featured dictionary entry each day.', action: 'navigate', next: 'Open Word' },
-    { page: 'word', selector: '.wotd-page-term', title: 'Discover today’s word', text: 'Read the featured definition, hear the pronunciation and select View complete entry for more detail.' },
-    { page: 'word', selector: '#wotd-share', title: 'Share today’s word', text: 'This button opens Android’s sharing menu with a link to the public entry. You choose where to send it.', try: 'Try sharing' },
-    { page: 'word', selector: '.wotd-history-heading', title: 'Explore previous words', text: 'Scroll through recent selections, tap a previous word to open it, or use See all when available.' },
-    { page: 'word', selector: '.pwa-app-tab[href$="about.html"]', title: 'About EpochLex', text: 'Find out why this living dictionary exists and how it is researched and developed.', action: 'navigate', next: 'Open About' },
-    { page: 'about', selector: '.pwa-about-card-list > *', title: 'Learn about the project', text: 'Tap a topic to expand its explanation, including the origin story and research approach.' },
-    { page: 'about', selector: '.pwa-app-more', title: 'More resources', text: 'More contains The Experiment, Contribute and Methodology. Tap it to see those resources.', action: 'more', next: 'Open More' },
-    { page: 'about', selector: '.pwa-more-links a', title: 'Explore the project resources', text: 'These links lead to the development experiment, contribution information and the research methodology.', sheet: true },
-    { page: 'about', selector: '.theme-toggle', title: 'Choose your appearance', text: 'Switch between light and dark mode. Your preference is saved on this device.', try: 'Switch theme' },
-    { page: 'about', selector: '.el-guide-help', title: 'Revisit the guide', text: 'The question mark opens this walkthrough and the terms of use whenever you need them.' },
-    { page: 'about', selector: '.pwa-app-tab[href="' + root.href + '"]', title: 'Ready to explore', text: 'Return to Browse whenever you want to find another term. You’re ready to use EpochLex.', action: 'finish', next: 'Start browsing' }
+    { page: 'browse', selector: '.search-wrap', title: 'Search EpochLex', text: 'Type a term, acronym or phrase to find matching entries.' },
+    { page: 'browse', selector: '.toolbar', title: 'Filter by category', text: 'Tap a category to narrow the dictionary. The four-dot icon restores all terms.' },
+    { page: 'browse', selector: '#alpha-nav button', highlight: '#alpha-nav', title: 'Browse A–Z', text: 'Tap a letter or number to jump to its entries. Tap a term name to open its full entry.', entryNext: true, next: 'Open example' },
+    { page: 'term', selector: '.pronunciation-button', fallbackSelector: '.browse-pronunciation-button', title: 'Explore a dictionary entry', text: 'Tap the speaker to hear pronunciation. Full entries include definitions, examples, related terms and available provenance and sources.', try: 'Listen', next: 'Categories' },
+    { page: 'categories', selector: '.pwa-app-tab[href$="categories.html"]', title: 'Explore Categories', text: 'Use Categories to explore by subject. Choose a category card to browse its terms.', next: 'Word of the Day' },
+    { page: 'word', selector: '#wotd-share', title: 'Word of the Day', text: 'The Word tab features a daily term. Read, listen, open its full entry, share the public link or explore previous words.', try: 'Try sharing', next: 'About & More' },
+    { page: 'about', selector: '.pwa-more-links a', title: 'About & More', text: 'About explains the project. More includes The Experiment, Contribute and Methodology.', sheet: true },
+    { page: 'about', selector: '.theme-toggle', title: 'Make it yours', text: 'Switch light or dark mode here. The question mark in the header reopens this guide and the terms of use.', try: 'Switch theme', next: 'Start browsing' }
   ];
   const routes = { browse: root.href, categories: new URL('categories.html', root).href, word: new URL('word-of-the-day/', root).href, about: new URL('about.html', root).href };
   function validTerm(value) {
@@ -198,11 +186,10 @@
     if (next < 0) { finish(); return; }
     if (next >= steps.length) { finish(true); return; }
     index = next; const step = steps[index];
-    // If no term was available, keep the tour usable and proceed to Categories.
-    if (step.page === 'term' && !state.entry) {
-      if (index === 7) { state.entry = null; } else { goto(index < state.index ? 3 : 7); return; }
-    }
+    // Resolve a real entry from Browse; if the corpus hasn't loaded, explain
+    // pronunciation on the Browse card instead of redirecting or adding a stop.
     const dest = step.page === 'term' ? (state.entry || routes.browse) : routes[step.page];
+    const selector = step.page === 'term' && !state.entry ? step.fallbackSelector : step.selector;
     saveProgress();
     mode = 'tour'; initial = false;
     blockBackground(); resetSpot(); overlay.classList.add('el-guide-context');
@@ -220,13 +207,12 @@
       const sheet = document.querySelector('.pwa-more-sheet');
       if (sheet?.hidden) document.querySelector('.pwa-app-more')?.click();
     }
-    const node = await waitFor(step.selector, token);
+    const node = await waitFor(selector, token);
     if (token !== revision) return;
     if (!node) {
       fill('Guide · ' + (index + 1) + ' of ' + steps.length,step.title,'<p>This control is not available on this screen right now. You can continue the tour.</p>',controls(step,false));
       return;
     }
-    if (step.action === 'entry') state.entry = validTerm(node.href);
     target = step.highlight ? (document.querySelector(step.highlight) || node) : node;
     goToTarget(target);
     fill('Guide · ' + (index + 1) + ' of ' + steps.length, step.title, '<p>' + step.text + '</p>',controls(step,true));
@@ -237,11 +223,12 @@
   }
   function advance() {
     const step = steps[index];
-    if (step.action === 'finish') finish(true); else goto(index+1);
+    if (step.entryNext) state.entry = validTerm(document.querySelector('#dictionary .term-name a')?.href);
+    goto(index+1);
   }
   function tryAction() {
     const step = steps[index];
-    if (step.try) document.querySelector(step.selector)?.click();
+    if (step.try) target?.click();
     else if (step.action) advance();
   }
   function handleBack() {
@@ -285,6 +272,8 @@
   window.addEventListener('scroll', queuePosition, { passive: true });
   window.visualViewport?.addEventListener('resize', queuePosition);
   window.EpochLexOnboarding = { handleBack };
+  // An older tour index must never carry into the shorter sequence.
+  remove('epochlex-android-tour-progress-v2');
   if (!acknowledged) { remove(progressKey); showModal('terms',true); }
   else if (getProgress()) goto(index);
   else if (!toured) start();

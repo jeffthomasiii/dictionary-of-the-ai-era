@@ -29,12 +29,12 @@
     if (!document.querySelector('link[data-epochlex-android-styles]')) {
       const styles = document.createElement('link');
       styles.rel = 'stylesheet';
-      styles.href = new URL('assets/css/android-app.css?v=0.1.3', siteRoot).href;
+      styles.href = new URL('assets/css/android-app.css?v=0.1.4', siteRoot).href;
       styles.dataset.epochlexAndroidStyles = 'true';
       document.head.append(styles);
       const guideStyles = document.createElement('link');
       guideStyles.rel = 'stylesheet';
-      guideStyles.href = new URL('assets/css/android-onboarding.css?v=0.1.3', siteRoot).href;
+      guideStyles.href = new URL('assets/css/android-onboarding.css?v=0.1.4', siteRoot).href;
       document.head.append(guideStyles);
     }
   }
@@ -235,7 +235,7 @@
 
     if (window.EpochLexAndroid) {
       const guide = document.createElement('script');
-      guide.src = new URL('assets/js/android-onboarding.js?v=0.1.3', siteRoot).href;
+      guide.src = new URL('assets/js/android-onboarding.js?v=0.1.4', siteRoot).href;
       document.head.append(guide);
     }
 
