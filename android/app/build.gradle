@@ -1,0 +1,39 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'org.justathoughtblog.epochlex'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId 'org.justathoughtblog.epochlex'
+        minSdk 23
+        targetSdk 35
+        versionCode 5
+        versionName '0.1.4'
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+    sourceSets.main.assets.srcDir(layout.buildDirectory.dir('generated/epochlexAssets'))
+    sourceSets.main.res.srcDir(layout.buildDirectory.dir('generated/epochlexRes'))
+}
+
+def siteRoot = rootProject.projectDir.parentFile
+tasks.register('stageEpochLex', Sync) {
+    from(siteRoot) {
+        include '*.html', 'favicon.*', 'manifest.webmanifest', 'assets/**', 'data/**',
+                'terms/**', 'word-of-the-day/**', 'experiment/**', 'LICENSE', 'CONTENT-LICENSE.md'
+    }
+    into layout.buildDirectory.dir('generated/epochlexAssets')
+}
+
+tasks.register('stageLauncherIcon', Copy) {
+    from(new File(siteRoot, 'favicon.png'))
+    rename { 'epochlex_icon.png' }
+    into layout.buildDirectory.dir('generated/epochlexRes/drawable-nodpi')
+}
+tasks.named('preBuild') { dependsOn 'stageEpochLex', 'stageLauncherIcon' }

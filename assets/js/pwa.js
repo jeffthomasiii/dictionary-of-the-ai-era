@@ -22,6 +22,23 @@
     document.head.append(styles);
   }
 
+  // The installed Android wrapper supplies the platform insets itself.
+  // Keep its layout adjustments out of normal browser and PWA rendering.
+  if (window.EpochLexAndroid) {
+    document.documentElement.dataset.epochlexAndroid = 'true';
+    if (!document.querySelector('link[data-epochlex-android-styles]')) {
+      const styles = document.createElement('link');
+      styles.rel = 'stylesheet';
+      styles.href = new URL('assets/css/android-app.css?v=0.1.4', siteRoot).href;
+      styles.dataset.epochlexAndroidStyles = 'true';
+      document.head.append(styles);
+      const guideStyles = document.createElement('link');
+      guideStyles.rel = 'stylesheet';
+      guideStyles.href = new URL('assets/css/android-onboarding.css?v=0.1.4', siteRoot).href;
+      document.head.append(guideStyles);
+    }
+  }
+
   if (!document.querySelector('link[rel="apple-touch-icon"]')) {
     const touchIcon = document.createElement('link');
     touchIcon.rel = 'apple-touch-icon';
@@ -45,7 +62,7 @@
 
   const standaloneQuery = window.matchMedia?.('(display-mode: standalone)');
   const mobileShellQuery = window.matchMedia?.('(max-width: 680px)');
-  const isStandalone = () => Boolean(standaloneQuery?.matches || window.navigator.standalone === true);
+  const isStandalone = () => Boolean(window.EpochLexAndroid || standaloneQuery?.matches || window.navigator.standalone === true);
   const shouldUseAppShell = () => Boolean(isStandalone() || mobileShellQuery?.matches);
 
   const icons = {
@@ -216,6 +233,12 @@
 
     document.body.append(backdrop, sheet, nav);
 
+    if (window.EpochLexAndroid) {
+      const guide = document.createElement('script');
+      guide.src = new URL('assets/js/android-onboarding.js?v=0.1.4', siteRoot).href;
+      document.head.append(guide);
+    }
+
     const moreButton = nav.querySelector('.pwa-app-more');
     moreButton?.addEventListener('click', () => {
       if (sheet.hidden) openMoreSheet();
@@ -249,7 +272,7 @@
   standaloneQuery?.addEventListener?.('change', syncStandaloneState);
   mobileShellQuery?.addEventListener?.('change', syncStandaloneState);
 
-  if ('serviceWorker' in navigator) {
+  if (!window.EpochLexAndroid && 'serviceWorker' in navigator) {
     window.addEventListener('load', () => {
       navigator.serviceWorker.register(new URL('service-worker.js', siteRoot), { scope: siteRoot.pathname })
         .catch(error => console.warn('EpochLex service worker registration failed.', error));
