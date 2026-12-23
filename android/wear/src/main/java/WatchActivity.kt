@@ -19,15 +19,12 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
-import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.*
 import androidx.compose.ui.focus.*
 import androidx.compose.ui.graphics.*
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.rotary.onRotaryScrollEvent
 import androidx.compose.ui.platform.*
@@ -60,8 +57,8 @@ class WatchActivity : ComponentActivity() {
             Toast.makeText(this, "Pronunciation unavailable", Toast.LENGTH_SHORT).show()
         }
     }
-    override fun onCreate(state: Bundle?) {
-        super.onCreate(state)
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
         voice = TextToSpeech(this) { status ->
             runOnUiThread {
                 ready = status == TextToSpeech.SUCCESS &&
@@ -87,15 +84,17 @@ class WatchActivity : ComponentActivity() {
 private val sage = Color(0xFFB7D6AF)
 private val blue = Color(0xFF98CED2)
 private val charcoal = Color(0xFF2B333B)
+private val editorial = FontFamily(Font(R.font.playfair_bold, FontWeight.Bold))
+private val bodyTypeface = FontFamily(Font(R.font.inter_regular))
 
 @Composable private fun Label(value: String, size: Int = 15, color: Color = Color.White,
                               heading: Boolean = false) {
     Text(value, color = color, textAlign = TextAlign.Center, fontSize = size.sp,
         fontWeight = if (heading) FontWeight.Bold else FontWeight.Normal,
-        fontFamily = if (heading) FontFamily.Serif else FontFamily.SansSerif)
+        fontFamily = if (heading) editorial else bodyTypeface)
 }
 
-@Composable private fun Pill(title: String, icon: ImageVector? = null, primary: Boolean = false,
+@Composable private fun Pill(title: String, icon: Int? = null, primary: Boolean = false,
                              click: () -> Unit) {
     val ink = if (primary) Color(0xFF0F1D2D) else Color.White
     Row(Modifier.fillMaxWidth().heightIn(min = 48.dp)
@@ -103,7 +102,7 @@ private val charcoal = Color(0xFF2B333B)
         .padding(horizontal = 12.dp, vertical = 6.dp),
         horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
         if (icon != null) {
-            Icon(icon, null, tint = ink, modifier = Modifier.size(18.dp))
+            Icon(painterResource(icon), null, tint = ink, modifier = Modifier.size(18.dp))
             Spacer(Modifier.width(6.dp))
         }
         Label(title, 15, ink)
@@ -190,16 +189,16 @@ private val charcoal = Color(0xFF2B333B)
                         Label(today?.term ?: "EpochLex", 18, heading = true)
                     }
                 }
-                item { Pill("Search", Icons.Default.Search, true) { status = ""; nav.navigate("search") } }
-                item { Pill("Saved", Icons.Outlined.BookmarkBorder) { nav.navigate("saved") } }
+                item { Pill("Search", R.drawable.search, true) { status = ""; nav.navigate("search") } }
+                item { Pill("Saved", R.drawable.bookmark) { nav.navigate("saved") } }
             }
         }
         composable("search") {
             Page {
                 item { Label("Search", 20, heading = true) }
                 if (status.isNotEmpty()) item { Label(status, 13, blue) }
-                item { Pill("Speak", Icons.Default.Mic, true) { dictate() } }
-                item { Pill("Type", Icons.Default.Keyboard) { nav.navigate("type") } }
+                item { Pill("Speak", R.drawable.mic, true) { dictate() } }
+                item { Pill("Type", R.drawable.keyboard) { nav.navigate("type") } }
                 item { Pill("Browse A–Z") { nav.navigate("letters") } }
                 item { Pill("About EpochLex") { nav.navigate("about") } }
             }
@@ -211,7 +210,7 @@ private val charcoal = Color(0xFF2B333B)
                 item {
                     BasicTextField(input, { input = it }, Modifier.fillMaxWidth()
                         .background(charcoal, CircleShape).padding(14.dp),
-                        textStyle = TextStyle(color = Color.White, fontSize = 16.sp),
+                        textStyle = TextStyle(color = Color.White, fontSize = 16.sp, fontFamily = bodyTypeface),
                         cursorBrush = SolidColor(blue), singleLine = true,
                         keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
                         keyboardActions = KeyboardActions(onSearch = { if (input.isNotBlank()) lookup(input) }))
@@ -260,13 +259,13 @@ private val charcoal = Color(0xFF2B333B)
                 item {
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         Button(onClick = { speak(entry) }, colors = ButtonDefaults.buttonColors(backgroundColor = charcoal)) {
-                            Icon(Icons.Default.VolumeUp, "Pronounce", tint = blue)
+                            Icon(painterResource(R.drawable.speaker), "Pronounce", tint = blue)
                         }
                         Button(onClick = {
                             save(if (marked) saved - entry.slug else listOf(entry.slug) + saved)
                             haptic.performHapticFeedback(HapticFeedbackType.LongPress)
                         }, colors = ButtonDefaults.buttonColors(backgroundColor = charcoal)) {
-                            Icon(if (marked) Icons.Default.Bookmark else Icons.Outlined.BookmarkBorder,
+                            Icon(painterResource(if (marked) R.drawable.saved else R.drawable.bookmark),
                                 if (marked) "Remove from Saved" else "Save",
                                 tint = if (marked) sage else Color.White)
                         }

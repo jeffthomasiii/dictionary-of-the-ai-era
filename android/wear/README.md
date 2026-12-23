@@ -8,7 +8,7 @@ Run from android/wear with Node 20+, JDK 17, Gradle 8.11.1 and Android SDK 35.
 The build reads the canonical terms, speech overrides, daily settings and launcher icon
 from the repository. Lookup is local. Voice input invokes the system recognizer, which
 can require connectivity. English TTS depends on the installed engine. Saved slugs stay
-in private watch preferences. This preview uses system serif and sans fonts.
+in private watch preferences. The reader bundles Playfair Display Bold and Inter Regular under the SIL Open Font License (see src/main/assets/licenses). Tile typography is system-rendered.
 The complication and phone synchronization remain out of scope.
 
 ## Phone-only update check
